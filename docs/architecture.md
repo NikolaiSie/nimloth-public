@@ -1,47 +1,52 @@
-# Architecture Overview
+# Architecture
 
 ## Goals
 
-- Keep the public repository clean enough to use as an academic portfolio artifact
-- Make the site runnable locally without private infrastructure access
-- Preserve a secure boundary between the browser and the separate data platform
-- Keep deployment and cloud resources fully described in Terraform
+- Keep the repository clear enough to read end to end
+- Make the site runnable locally without access to private infrastructure
+- Keep a hard boundary between the browser and the private data platform
+- Describe every cloud resource in Terraform
 
-## Application architecture
+## Application
 
-The application is a `Next.js` server-rendered site deployed as a container. Public content lives in the repository as Markdown files, which keeps authorship and review transparent. The server layer exposes a narrow internal API route for market or research snapshots and calls the private data platform from the server side only.
+The site is a server-rendered `Next.js` application deployed as a container. Blog posts and research live in the repository as Markdown, so every change to published content goes through review. Data views call this site's own server routes, which call the private data API. The browser never talks to the data platform directly.
 
 ```text
 Browser
-  -> Firebase Hosting (production custom domain and managed TLS)
-    -> Public Next.js application on Cloud Run
-    -> Internal server route /api/market-snapshot
-      -> Private data API
+  -> Firebase Hosting (custom domain, managed TLS, CDN)
+    -> Next.js application on Cloud Run
+      -> Server routes under /api
+           /api/market-snapshot
+           /api/research/momentum
+           /api/research/momentum/cumulative
+        -> Private data API (X-API-Key header)
 ```
 
 ## Security model
 
-- The browser never receives private API credentials
-- Local development defaults to mock mode
-- In deployed environments, the public service authenticates to the private API with a server-side API key header
-- The public website service account is intentionally isolated so its permissions can stay minimal
-- If non-production reads production data, it must read only through a curated read-only API path and receive only the exact permission needed for that path
+- The data API key is read only by server code and sent in the `X-API-Key` header. It never reaches the browser.
+- Without the API settings the site still renders. The data routes return 503 with a "temporarily unavailable" message.
+- The website runs as its own service account with minimal permissions.
+- Non-production reads the production data API's read-only endpoints rather than running its own copy of the data platform.
+- Production sets a canonical origin, so the generated Firebase and Cloud Run hostnames redirect permanently to the public domain.
 
-## Infrastructure layout
+## Infrastructure
 
-The Terraform code is split into reusable modules and environment-specific roots.
+The Terraform code is split into small modules and one root per environment.
 
-- `infra/modules/project_services`: enables required Google APIs
-- `infra/modules/artifact_registry`: creates a Docker repository
-- `infra/modules/service_account`: creates the runtime identity and grants roles
-- `infra/modules/cloud_run_service`: deploys the public application
-- `infra/modules/firebase_hosting`: routes the production domains to Cloud Run
-- `infra/environments/nonprod`: root for `nimloth-public-nonprod`
-- `infra/environments/prod`: root for `nimloth-public-prod`
+| Path | Purpose |
+| --- | --- |
+| `infra/modules/project_services` | Enables the required Google APIs |
+| `infra/modules/artifact_registry` | Docker repository for the site image |
+| `infra/modules/service_account` | Runtime identity and its roles |
+| `infra/modules/cloud_run_service` | The Cloud Run service and its access mode |
+| `infra/modules/firebase_hosting` | Routes the production domains to Cloud Run |
+| `infra/environments/nonprod` | Root for `nimloth-public-nonprod` |
+| `infra/environments/prod` | Root for `nimloth-public-prod` |
 
-## Design principles used here
+## Principles
 
 - Prefer clear files over clever abstractions
 - Keep infrastructure modules narrow and composable
-- Make the local development path frictionless
-- Document major decisions where they are made
+- Keep the local development path simple
+- Record significant decisions in `docs/decisions/`
