@@ -33,7 +33,7 @@ E = \frac1T X^\top X = \sum_{k=1}^N \lambda_k\, u_k u_k^\top,
 \qquad \lambda_1 \ge \dots \ge \lambda_N \ge 0, \qquad \tfrac1N \textstyle\sum_k \lambda_k = 1 .
 $$
 
-**Signal vs noise:** For i.i.d. returns, the eigenvalues follow the Marchenko–Pastur distribution (Marchenko & Pastur, 1967) on $[\lambda_-, \lambda_+]$, with $\lambda_\pm = \sigma^2(1 \pm \sqrt q)^2$ and $q = N/T$. The idea from academia is that eigenvalues inside that interval cannot be told apart from noise (Plerou et al., 2002). Because the market factor takes up $\lambda_1/N$ of the variance, the noise level that's left is $\sigma^2 = 1 - \lambda_1/N$. I'll test that before testing the risk models.
+**Signal vs noise:** For i.i.d. returns, non-zero eigenvalues follow the Marchenko–Pastur distribution (Marchenko & Pastur, 1967) on $[\lambda_-, \lambda_+]$, with $\lambda_\pm = \sigma^2(1 \pm \sqrt q)^2$ and $q = N/T$. The idea from academia is that eigenvalues inside that interval cannot be told apart from noise (Plerou et al., 2002). Because the market factor takes up $\lambda_1/N$ of the variance, the noise level that's left is $\sigma^2 = 1 - \lambda_1/N$. I'll test that before testing the risk models.
 
 ### b. Eigenvalues
 
