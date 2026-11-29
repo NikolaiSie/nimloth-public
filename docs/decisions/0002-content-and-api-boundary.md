@@ -12,7 +12,9 @@ Store blog and research content as Markdown in the repository and access the pri
 
 - Repository-managed content keeps publishing transparent and easy to review
 - Server-side API access prevents browser credential leakage
-- Local mock mode keeps development productive without private access
+- The site renders without private access, so local development needs no credentials
+
+The mock data mode first planned for local development was later dropped. Without API settings, the data routes return 503 and the data views show a "temporarily unavailable" message.
 
 ## Tradeoffs
 

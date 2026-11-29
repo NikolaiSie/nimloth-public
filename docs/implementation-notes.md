@@ -1,23 +1,21 @@
 # Implementation Notes
 
-## Small decisions already made
+Smaller decisions that don't warrant a full decision record.
 
-- Markdown rather than MDX for published content to reduce complexity in a public teaching repository
-- A client-side market panel that calls an internal route so the homepage can remain locally runnable without build-time access to private services
-- No CSS framework in the first iteration; styles are plain CSS to keep the visual system obvious and editable
-- Terraform environment roots are separate rather than using workspaces so production and non-production remain explicit
-- `dev` is intended to auto-deploy to non-production on every push
-- Non-production is allowed to consume production data only through a narrow read-only API surface, not through broad shared credentials
-- The current data API contract is server-side `X-API-Key` authentication rather than browser access or workload identity
-- Cloud Run IAP is managed in Terraform so deploys do not silently remove authenticated browser access after manual console changes; the module uses the Google beta provider because direct Cloud Run IAP is currently a beta Terraform field
-- Terraform provider lock files are committed per environment root so local validation and CI use the same provider versions
-- Each environment root declares a GCS backend; CI supplies only the environment-specific bucket and prefix so state persists between ephemeral runners
-- Firebase Hosting is the production custom-domain edge because it avoids the fixed cost of a global load balancer and the production limitations of direct Cloud Run domain mapping
-- Existing authoritative DNS is not migrated automatically because the domain carries Google Workspace mail; Firebase-required records are exposed as Terraform outputs instead
-- Production sets a canonical origin at runtime so generated Firebase and Cloud Run hosts permanently redirect to the public domain while local and non-production requests remain unchanged
+## Decisions
 
-## Pending refinements
+- Content is plain Markdown rather than MDX, which keeps published content free of executable code.
+- Styles are plain CSS with no framework, so the visual system stays easy to read and change. See [design-system.md](design-system.md).
+- Data views fetch from the site's own server routes at request time, so builds never need access to private services.
+- Terraform uses a separate root per environment rather than workspaces, so production and non-production stay explicit.
+- Each environment root declares a GCS backend. CI supplies only the bucket and prefix, so state persists between ephemeral runners.
+- Provider lock files are committed for each environment root, so local validation and CI use the same provider versions.
+- Cloud Run IAP for non-production is managed in Terraform, so deploys never drop browser access configured by hand. It uses the Google beta provider because direct Cloud Run IAP is still a beta field.
+- Firebase Hosting is the production edge. It avoids the fixed cost of a global load balancer and the limitations of direct Cloud Run domain mapping. See [ADR 0004](decisions/0004-firebase-production-edge.md).
+- DNS stays with its current provider because the domain also carries Google Workspace mail. Terraform outputs the records Firebase needs instead of managing DNS.
 
-- Inventory the existing domain records before considering a future Cloud DNS migration
-- Decide whether preview environments are worth the added complexity
-- Add observability resources such as uptime checks and alerting policies
+## Possible next steps
+
+- Add uptime checks and alerting policies
+- Move DNS into Terraform once the existing records are inventoried
+- Upgrade to React 19 and ESLint 10
