@@ -77,7 +77,7 @@ export default async function ResearchArticlePage({
   }
 
   if (slug !== "momentum-in-global-data") {
-    return <ArticlePage article={article} sectionLabel="Blog" />;
+    return <ArticlePage article={article} />;
   }
 
   let initialPayload: MomentumOverviewPayload | null = null;
@@ -104,7 +104,6 @@ export default async function ResearchArticlePage({
   return (
     <ArticlePage
       article={article}
-      sectionLabel="Blog"
       embeds={{
         heatmap: (
           <MomentumOverview

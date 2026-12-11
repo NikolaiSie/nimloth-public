@@ -4,25 +4,22 @@ import type { ContentEntry, EmbedName } from "@/lib/content";
 
 type ArticlePageProps = {
   article: ContentEntry;
-  sectionLabel: string;
   /** Interactive embeds, rendered only where the post has a `{{name}}` marker. */
   embeds?: Partial<Record<EmbedName, ReactNode>>;
 };
 
-export function ArticlePage({ article, sectionLabel, embeds = {} }: ArticlePageProps) {
+export function ArticlePage({ article, embeds = {} }: ArticlePageProps) {
   return (
     <div className="container">
-      <section className="page-hero article-hero">
-        <p className="eyebrow">{sectionLabel} / Archive</p>
-        <div className="page-hero__grid">
-          <h1>{article.title}</h1>
-        </div>
-        <div className="article-meta">
-          <span>{article.publishedAtLabel}</span>
-          <span>{article.readingTimeLabel}</span>
-        </div>
+      <header className="article-header">
+        <h1>{article.title}</h1>
+        <p className="article-meta">
+          <time dateTime={article.publishedAt}>{article.publishedAtLabel}</time>
+          <span aria-hidden="true"> · </span>
+          {article.readingTimeLabel}
+        </p>
         <ShareLinks slug={article.slug} title={article.title} summary={article.summary} />
-      </section>
+      </header>
       <article className="article">
         {article.segments.map((segment, index) => {
           if (segment.kind === "embed") {

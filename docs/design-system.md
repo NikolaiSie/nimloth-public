@@ -2,18 +2,19 @@
 
 ## Direction
 
-The public site uses a maritime editorial identity inspired by the visual
-character of Numenor: deep water, pale stone, silver, and restrained old gold.
-The reference is atmospheric rather than illustrative. The site should feel
-scholarly and enduring, not like fantasy merchandise.
+A personal research site with a maritime character taken from Numenor: deep
+water, pale stone, silver and old gold. The home page has three bands: a navy
+introduction with a glowing fractal tree, a sea-colored About section, and post cards
+on stone. Inner pages are stone with a light reading panel.
 
-The interface follows three principles:
-
-1. Research comes before project scaffolding in the public narrative.
-2. Editorial pages use generous type and strict grid lines; data views become
-   denser and more instrument-like.
-3. Ornament is limited to geometry, a tree-over-water mark, and subtle celestial
-   patterns.
+1. No slogans, eyebrow labels, glows, rings, grid backgrounds or entrance
+   animations.
+2. Labels use sentence case. Only the Nimloth Capital wordmark and the three
+   navigation links are set in spaced capitals.
+3. Links are sea-colored with a gold underline. Gold otherwise marks the tree
+   mark, the one primary button and hover states.
+4. Data views (the momentum heatmap and charts) stay dense and
+   instrument-like.
 
 ## Palette
 
@@ -45,8 +46,10 @@ local development and production builds independent of external font services.
 ## Mark
 
 The Nimloth mark is an original inline SVG: an abstract tree above two water
-lines with a single point of light. It remains legible at navigation size and
-does not introduce another asset pipeline.
+lines with a single point of light. It appears in light gold beside the wordmark in
+the header and footer, inside a thin diamond in the header. The home page
+introduction shows a separate image of a glowing fractal tree
+(`public/fractal-tree.webp`).
 
 ## Responsive Behavior
 

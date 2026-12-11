@@ -5,7 +5,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
-        <Link href="/" className="brand-mark" aria-label="Nimloth Capital home">
+        <Link href="/" className="brand-mark">
           <span className="brand-mark__crest">
             <NimlothMark className="brand-mark__symbol" />
           </span>

@@ -1,4 +1,4 @@
-import { ArticleCard } from "@/components/article-card";
+import { PostList } from "@/components/post-list";
 import { compareContentNewestFirst, getContentIndex } from "@/lib/content";
 
 export const metadata = {
@@ -14,28 +14,10 @@ export default async function ResearchIndexPage() {
   const entries = [...research, ...posts].sort(compareContentNewestFirst);
 
   return (
-    <div className="container">
-      <section className="page-hero">
-        <p className="eyebrow">Blog / Evidence / Field notes</p>
-        <div className="page-hero__grid">
-          <h2>
-            Notes on market phenomena, implementation work, and the evidence trail behind Nimloth strategies.
-          </h2>
-        </div>
-      </section>
-      {entries.length > 0 ? (
-        <section className="section blog-index__entries">
-          <div className="article-list">
-            {entries.map((article) => (
-              <ArticleCard
-                key={article.slug}
-                article={article}
-                basePath="research"
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
+    <div className="container page">
+      <h1 className="page-title">Blog</h1>
+      <p className="page-lede">Research notes, experiments and engineering updates from Nimloth.</p>
+      {entries.length > 0 ? <PostList posts={entries} /> : <p>No posts yet.</p>}
     </div>
   );
 }
