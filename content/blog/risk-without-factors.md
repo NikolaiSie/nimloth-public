@@ -12,7 +12,7 @@ featured: false
 
 Factor models are everywhere, because they're faster to optimize. Great economists have made their names contributing to the specifications of these models. But using them requires large data machinery or expensive third-party imports. The model specs have many steps, and each step introduces more model risk. That's the real problem: with so many steps, misestimation is unavoidable. The obvious example is a factor-model beta that has nothing to do with a stock's actual beta.
 
-The nice thing is that we don't need to model the risk of the whole universe, only the stocks we're interested in, meaning those in which we currently have active risk or are considering taking it. Here I use two basic three-layer neural net models with MSE loss to predict stock returns at 5-day and 1-month horizons across the liquid global universe, and I take the top 200 picks of each model as a candidate universe. Then I use estimators from Random Matrix Theory (RMT) to find optimal covariance matrices of tractable size and test portfolio construction with them.
+The nice thing is that we don't need to model the risk of the whole universe, only the stocks we're interested in, meaning those in which we currently have active risk or are considering taking it. Here I use two basic neural net models with MSE loss to predict stock returns at 5-day and 1-month horizons across the liquid global universe, and I take the top 200 picks of each model as a candidate universe. Then I use estimators from Random Matrix Theory (RMT) to find optimal covariance matrices of tractable size and test portfolio construction with them.
 
 ## Part 1: The obvious signals in the candidate universe
 
@@ -33,7 +33,7 @@ E = \frac1T X^\top X = \sum_{k=1}^N \lambda_k\, u_k u_k^\top,
 \qquad \lambda_1 \ge \dots \ge \lambda_N \ge 0, \qquad \tfrac1N \textstyle\sum_k \lambda_k = 1 .
 $$
 
-**Signal vs noise:** For i.i.d. returns, the eigenvalues follow the Marchenko–Pastur distribution (Marchenko & Pastur, 1967) on $[\lambda_-, \lambda_+]$, with $\lambda_\pm = \sigma^2(1 \pm \sqrt q)^2$ and $q = N/T$. The idea from academia is that eigenvalues inside that interval cannot be told apart from noise (Plerou et al., 2002). Because the market factor takes up $\lambda_1/N$ of the variance, the noise level that's left is $\sigma^2 = 1 - \lambda_1/N$. I'll test that before testing the risk models.
+**Signal vs noise:** For i.i.d. returns, non-zero eigenvalues follow the Marchenko–Pastur distribution (Marchenko & Pastur, 1967) on $[\lambda_-, \lambda_+]$, with $\lambda_\pm = \sigma^2(1 \pm \sqrt q)^2$ and $q = N/T$. The idea from academia is that eigenvalues inside that interval cannot be told apart from noise (Plerou et al., 2002). Because the market factor takes up $\lambda_1/N$ of the variance, the noise level that's left is $\sigma^2 = 1 - \lambda_1/N$. I'll test that before testing the risk models.
 
 ### b. Eigenvalues
 
@@ -71,7 +71,7 @@ At the same time, some vectors that look like clear signal on correlation look d
 
 ### a. Two estimators of the oracle
 
-I take the risk models from the two papers. Both keep the sample eigenvectors and replace only the eigenvalues, giving a cleaned matrix of the form $\Xi = \sum_k \xi_k\, u_k u_k^\top$. We want to get as close as possible to the true correlation matrix $C$, so we try to find $\xi_k = u_k^\top C\, u_k$, the true variance in direction $u_k$.
+I take the risk models from the two papers. Both keep the sample eigenvectors and replace only the eigenvalues, giving a cleaned matrix of the form $\Xi = \sum_k \xi_k\, u_k u_k^\top$. We want to get as close as possible to the true correlation matrix $C$, so we try to find $\xi_k = u_k^\top C\, u_k$, the true variance in direction $u_k$. Both methods adjust for the tendency of sampling noise to spread eigenvalues too far apart.
 
 **Bun, Bouchaud and Potters (2017)** estimate the eigenvalues as 
 
@@ -79,9 +79,9 @@ $$
 \hat\xi_k = \frac{\lambda_k}{\bigl|1 - q + q\,\lambda_k\, g_E(\lambda_k - i\eta)\bigr|^2}\,\max(1, \Gamma_k),
 $$
 
-where $g_E$ is the Stieltjes transform of the sample eigenvalues, $\eta$ a small smoothing width, and $\max(1, \Gamma_k)$ a correction which undoes a downward bias of the small eigenvalues at finite $N$. Their paper only considers $q < 1$, so for $q > 1$ we give the zero eigenvalues one common value that enforces $\operatorname{tr}\Xi = N$.
+where $g_E$ the Stieltjes transform describes the crowding of other eigenvalues around some eigenvalue, $\eta$ is a small smoothing width, and $\max(1, \Gamma_k)$ is a correction which undoes a downward bias of the small eigenvalues at finite $N$. Their paper only considers $q < 1$, so for $q > 1$ we give the zero eigenvalues one common value that enforces $\operatorname{tr}\Xi = N$.
 
-**Ledoit and Wolf (2020)** estimate the density $f$ of the non-zero eigenvalues and its Hilbert transform $\mathcal H f$ with a kernel of bandwidth $(T-1)^{-1/3}\lambda_j$. For $q > 1$ their estimator is
+**Ledoit and Wolf (2020)** estimate a smoothed density $f$ of the non-zero eigenvalues, and its Hilbert transform $\mathcal H f$ with a kernel describing the signed crowdedness of other eigenvalues around some eigenvalue. For $q > 1$ their estimator is
 
 $$
 \hat\xi_k = \frac{\lambda_k}{\pi^2 \lambda_k^2 \bigl(f(\lambda_k)^2 + \mathcal H f(\lambda_k)^2\bigr)},
@@ -118,11 +118,11 @@ We do see lower volatility using cleaned risk for portfolio construction but als
 
 ### d. Conclusion
 
-The encouraging result is that correlation cleaning lowered risk with both method, but it did not improve risk/reward. These results come from a single year's backtest, so they aren't statistically significant, but are rather a counterexample.
+The encouraging result is that correlation cleaning lowered risk with both methods, but it did not improve risk/reward. These results come from a single year's backtest, so they're not statistically significant, but are rather a counterexample.
 
-It's concerning that leading risk cleaning efforts only replace eigenvalues, when Part 2 of this post shows the extent of noise in eigenvectors. Since the eigenvectors are effectively factors, it makes sense to replace them with factors chosen based on economic reasoning, which is the common practice in risk research. So the above result supports the industry norm.
+It's concerning that leading risk cleaning efforts only replace eigenvalues, when Part 2 of this post shows the extent of noise in eigenvectors. Since the eigenvectors are effectively factors, it makes sense to replace them with factors chosen based on economic reasoning, which is the common practice in risk research. I did this experiment trying to get away from factor models, but it has me coming back.
 
-I'll continue running experiments using both sample and Ledoit–Wolf correlations, while expanding Nimloth capabilities to factor modeling.
+The real conclusion is that there are no good risk models. They all have faults. But since each model's problem is different, we can cover some of our blind spots by implementing many models, as many as we can understand and absorb. I'll continue running experiments using both sample and Ledoit–Wolf matrices, while expanding Nimloth capabilities to factor modeling.
 
 ## References
 
