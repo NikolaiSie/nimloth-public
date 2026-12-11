@@ -229,7 +229,7 @@ main {
 }
 
 .home-hero__tree {
-  width: clamp(18rem, 34vw, 28rem);
+  width: clamp(20rem, 38vw, 32rem);
   flex-shrink: 0;
   margin: -2.5rem 0;
   /* The image's background is a little darker than the band; lighten lets the band show instead. */
@@ -1218,7 +1218,7 @@ main {
   }
 
   .home-hero__tree {
-    width: min(20rem, 85%);
+    width: min(23rem, 95%);
     margin: 0 auto;
   }
 
