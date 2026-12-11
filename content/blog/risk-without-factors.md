@@ -1,7 +1,7 @@
 ---
 title: Risk without factors
 summary: >-
-  There are other ways to beat the curse of dimensionality that stay mathematically rigorous and save on compute and storage. Random Matrix Theory gives estimators of the best correlation matrix for portfolio optimization. I investigate what its eigenspace tells us about the markets and test whether we can use cleaned correlations to build better portfolios than with factors.
+  Factor models have taken over professional finance, but it's exhausting how many things are wrong with them. I use estimators from Random Matrix Theory to try to upgrade my risk optimization without factors.
 publishedAt: 2026-11-23
 tags:
   - risk
@@ -12,7 +12,7 @@ featured: false
 
 Factor models are everywhere, because they're faster to optimize. Great economists have made their names contributing to the specifications of these models. But using them requires large data machinery or expensive third-party imports. The model specs have many steps, and each step introduces more model risk. That's the real problem: with so many steps, misestimation is unavoidable. The obvious example is a factor-model beta that has nothing to do with a stock's actual beta.
 
-The nice thing is that we don't need to model the risk of the whole universe, only the stocks we're interested in, meaning those in which we currently have active risk or are considering taking it. Here I use two basic neural net models with MSE loss to predict stock returns at 5-day and 1-month horizons across the liquid global universe, and I take the top 200 picks of each model as a candidate universe. Then I use estimators from Random Matrix Theory (RMT) to find optimal covariance matrices of tractable size and test portfolio construction with them.
+The nice thing is that we don't need to model the risk of the whole universe, only the stocks we're interested in, meaning those in which we currently have active risk or are considering taking it. Here I use two basic neural net models with MSE loss to predict stock returns at 5-day and 1-month horizons across the liquid global universe, and I take the top 200 picks of each model as a candidate universe. Then I use estimators from Random Matrix Theory to find optimal covariance matrices of tractable size and test portfolio construction with them.
 
 ## Part 1: The obvious signals in the candidate universe
 
