@@ -16,8 +16,8 @@ export default async function HomePage() {
         <div className="container home-hero__inner">
           <div>
             <h1>
-              Nimloth Capital is a research program in market data, artificial intelligence,
-              and quantitative trading.
+              Nimloth Capital is an independent academic research program in market data,
+              artificial intelligence, and quantitative trading.
             </h1>
             <Link className="home-hero__link" href="/research">
               Read the blog
